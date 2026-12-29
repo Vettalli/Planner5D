@@ -5,6 +5,7 @@ import io.qameta.allure.Epic;
 import io.qameta.allure.Feature;
 import io.restassured.response.Response;
 import planner5d.api.ProjectApi;
+import planner5d.api.model.ProjectResponse;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 import planner5d.pages.CatalogPanel;
@@ -46,8 +47,9 @@ public class ProjectApiTest extends EditorTestBase {
         Assert.assertEquals(responses.size(), PARALLEL_REQUESTS);
         for (Response response : responses) {
             Assert.assertEquals(response.statusCode(), 200);
-            Assert.assertEquals(response.jsonPath().getString("items[0].hash"), projectKey, "Wrong project returned");
-            Assert.assertEquals(ProjectApi.itemIds(response, "Ns"), List.of(sofaId));
+            ProjectResponse.Project project = response.as(ProjectResponse.class).project();
+            Assert.assertEquals(project.hash(), projectKey, "Wrong project returned");
+            Assert.assertEquals(project.furnitureIds(), List.of(sofaId));
         }
     }
 }

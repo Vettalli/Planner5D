@@ -1,13 +1,13 @@
 package planner5d.support;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import io.qameta.allure.Allure;
-import com.microsoft.playwright.APIResponse;
 import com.microsoft.playwright.BrowserContext;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.Playwright;
 import com.microsoft.playwright.options.Cookie;
+import planner5d.api.UserApi;
 import planner5d.framework.browser.BrowserFactory;
+import planner5d.framework.browser.Cookies;
 import planner5d.framework.config.Config;
 import planner5d.framework.mail.MailTmClient;
 import planner5d.framework.utils.FileUtils;
@@ -22,12 +22,17 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 
 public final class AuthSession {
     private static final Logger LOG = LoggerFactory.getLogger(AuthSession.class);
     private static List<Cookie> cookies;
 
     private AuthSession() {
+    }
+
+    public static Map<String, String> cookieMap() {
+        return Cookies.toMap(cookies());
     }
 
     public static synchronized List<Cookie> cookies() {
@@ -99,11 +104,6 @@ public final class AuthSession {
     }
 
     public static boolean isAuthorized(BrowserContext context) {
-        try {
-            APIResponse response = context.request().get(Config.uiBaseUrl() + "/api/user");
-            return new ObjectMapper().readTree(response.text()).path("auth").asInt(0) != 0;
-        } catch (IOException e) {
-            return false;
-        }
+        return new UserApi(Cookies.toMap(context.cookies(Config.uiBaseUrl()))).readUser().isAuthorized();
     }
 }
