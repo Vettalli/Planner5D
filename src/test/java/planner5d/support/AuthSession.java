@@ -9,6 +9,8 @@ import planner5d.api.UserApi;
 import planner5d.framework.browser.BrowserFactory;
 import planner5d.framework.browser.Cookies;
 import planner5d.framework.config.Config;
+import planner5d.framework.mail.Mailbox;
+import planner5d.framework.mail.Mailboxes;
 import planner5d.framework.mail.MailTmClient;
 import planner5d.framework.utils.FileUtils;
 import org.slf4j.Logger;
@@ -43,7 +45,7 @@ public final class AuthSession {
     }
 
     private static List<Cookie> signIn() {
-        MailTmClient mailbox = openMailbox();
+        Mailbox mailbox = openMailbox();
         Path profile = null;
         try (Playwright playwright = Playwright.create()) {
             profile = Files.createTempDirectory(Config.get("playwright.temp.directory"));
@@ -62,7 +64,7 @@ public final class AuthSession {
         }
     }
 
-    private static List<Cookie> signIn(BrowserContext context, Page page, MailTmClient mailbox) {
+    private static List<Cookie> signIn(BrowserContext context, Page page, Mailbox mailbox) {
         LoginPage loginPage = new LoginPage(page);
         loginPage.openMainPage();
         Instant requestedAt = Instant.now();
@@ -94,13 +96,13 @@ public final class AuthSession {
         }
     }
 
-    private static MailTmClient openMailbox() {
+    private static Mailbox openMailbox() {
         String address = Config.getOrNull("mail.address");
         String password = Config.getOrNull("mail.password");
         if (address != null && password != null) {
             return MailTmClient.connect(address, password);
         }
-        return MailTmClient.createMailbox();
+        return Mailboxes.create();
     }
 
     public static boolean isAuthorized(BrowserContext context) {

@@ -5,7 +5,8 @@ import planner5d.support.BaseTest;
 import io.qameta.allure.Epic;
 import io.qameta.allure.Feature;
 import planner5d.framework.config.Config;
-import planner5d.framework.mail.MailTmClient;
+import planner5d.framework.mail.Mailbox;
+import planner5d.framework.mail.Mailboxes;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 import planner5d.pages.LoginPage;
@@ -24,7 +25,7 @@ public class LoginTest extends BaseTest {
 
     @Test(description = "Sign in with email and 6-digit code")
     public void signInWithEmailCode() {
-        MailTmClient mailbox = MailTmClient.createMailbox();
+        Mailbox mailbox = Mailboxes.create();
         LoginPage loginPage = onPage(LoginPage.class);
         loginPage.openMainPage();
 
@@ -44,7 +45,7 @@ public class LoginTest extends BaseTest {
 
     @Test(description = "Sign in with the code received after 'Send code again'")
     public void signInWithResentCode() {
-        MailTmClient mailbox = MailTmClient.createMailbox();
+        Mailbox mailbox = Mailboxes.create();
         LoginPage loginPage = onPage(LoginPage.class);
         loginPage.openMainPage();
 

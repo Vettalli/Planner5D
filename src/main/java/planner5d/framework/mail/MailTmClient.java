@@ -13,13 +13,11 @@ import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Map;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
+import java.util.Optional;
 
-public final class MailTmClient {
+public final class MailTmClient implements Mailbox {
     private static final Logger LOG = LoggerFactory.getLogger(MailTmClient.class);
     private static final String BASE_URI = "https://api.mail.tm";
-    private static final Pattern CODE = Pattern.compile("(?<!\\d)(\\d{6})(?!\\d)");
     private static final String ALPHABET = "abcdefghijklmnopqrstuvwxyz0123456789";
     private static final int CREATE_ATTEMPTS = 3;
     private static final SecureRandom RANDOM = new SecureRandom();
@@ -64,14 +62,12 @@ public final class MailTmClient {
         return new MailTmClient(address, response.jsonPath().getString("token"));
     }
 
+    @Override
     public String address() {
         return address;
     }
 
-    public String waitForCode(Instant since, Duration timeout) {
-        return waitForCode(since, timeout, null);
-    }
-
+    @Override
     public String waitForCode(Instant since, Duration timeout, String excludedCode) {
         Instant deadline = Instant.now().plus(timeout);
         Instant threshold = since.minusSeconds(5);
@@ -87,9 +83,9 @@ public final class MailTmClient {
                     Response full = send(() -> authorized().get("/messages/{id}", message.get("id")));
                     String text = full.jsonPath().getString("text");
                     String subject = full.jsonPath().getString("subject");
-                    Matcher matcher = CODE.matcher((subject == null ? "" : subject) + " " + (text == null ? "" : text));
-                    if (matcher.find() && !matcher.group(1).equals(excludedCode)) {
-                        return matcher.group(1);
+                    Optional<String> code = VerificationCodes.find(subject + " " + text, excludedCode);
+                    if (code.isPresent()) {
+                        return code.get();
                     }
                 }
             }
