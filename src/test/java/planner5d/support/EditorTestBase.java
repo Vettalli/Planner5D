@@ -3,14 +3,12 @@ package planner5d.support;
 import io.qameta.allure.Allure;
 import planner5d.api.ProjectApi;
 import planner5d.api.model.ProjectResponse;
-import planner5d.framework.browser.Cookies;
 import planner5d.framework.config.Config;
 import org.testng.Assert;
 import planner5d.pages.EditorPage;
 import planner5d.pages.ProjectsPage;
 
 import java.util.List;
-import java.util.Map;
 
 public abstract class EditorTestBase extends BaseTest {
 
@@ -32,9 +30,5 @@ public abstract class EditorTestBase extends BaseTest {
         ProjectResponse.Project project = new ProjectApi(sessionCookies()).readProject(projectKey);
         Assert.assertEquals(project.hash(), projectKey, "Wrong project returned");
         return project.furnitureIds();
-    }
-
-    protected Map<String, String> sessionCookies() {
-        return Cookies.toMap(getPage().context().cookies(Config.uiBaseUrl()));
     }
 }

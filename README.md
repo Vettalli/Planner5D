@@ -7,21 +7,37 @@ UI and API tests for the [Planner 5D](https://planner5d.com) editor.
 ## Run
 
 ```
-mvn clean test                                  all tests
-mvn clean test -Dheadless=true                  without browser windows
-mvn clean test -Dslow.mo=0                      without the pause between actions
+mvn clean test                                  all tests, without browser windows
+mvn clean test -Dheadless=false -Dslow.mo=500   watch the browser, with a pause between actions
+mvn clean test -Dbrowser=firefox                chromium | chrome | edge | firefox
 mvn test "-Dtest=SofaEditorTest"                one class
 mvn allure:serve                                open the report
 ```
 
 **Requirements:** JDK 21 or newer (`JAVA_HOME` must point to it) and internet access. Maven does not have to be
 installed: use `./mvnw` (Linux, macOS) or `mvnw.cmd` (Windows) instead of `mvn`. Playwright downloads its browsers on the
-first run. No account or manual setup is needed. The full run takes about 5 minutes.
-
-By default the browser windows are shown. On a machine without a display use `-Dheadless=true`. On a fresh Linux machine
-Chromium may also need system libraries; Playwright prints the list if any are missing.
+first run. No account or manual setup is needed. On a fresh Linux machine Chromium may also need system libraries;
+Playwright prints the list if any are missing.
 
 Settings are in `src/test/resources/config.properties`. Any of them can be overridden with `-D<key>=<value>`.
+
+## Project structure
+
+```
+src/main/java/planner5d/framework     reusable code, knows nothing about Planner 5D pages
+  api                                 ApiClient (base URL, cookies, Allure attachments without secrets)
+  browser                             BrowserFactory, BrowserSession (one browser per test), Cookies
+  concurrent                          VirtualThreads.runInParallel
+  config                              Config: -D option > environment variable > config.properties
+  mail                                Mailbox: mail.tm, Guerrilla Mail as a fallback
+  pages                               BasePage, PageFactory
+src/test/java/planner5d
+  api, api/model                      Planner 5D API clients and response models
+  pages                               page objects and Popups (closes pop-up windows when they appear)
+  support                             BaseTest, EditorTestBase, SignUpFlow, SharedAccount
+  listeners                           logging, screenshots, Allure environment, critical-test skip
+  tests/api, tests/ui                 the tests
+```
 
 ## What is covered
 
@@ -38,16 +54,25 @@ Settings are in `src/test/resources/config.properties`. Any of them can be overr
 
 ## Decisions
 
-**Sign-in.** Every run creates a disposable [mail.tm](https://mail.tm) mailbox and a new Planner 5D account, so runs do
-not depend on earlier data. The account is created through the UI once per run, and its cookies are reused by the other
-tests. `LoginTest` creates its own account for each test. Every editor test starts with a new project.
+**Sign-in.** Every run creates a disposable mailbox and a new Planner 5D account, so runs do not depend on earlier data.
+The mailbox comes from [mail.tm](https://mail.tm); if it is not available, from [Guerrilla Mail](https://www.guerrillamail.com)
+(`mail.provider=auto | mailtm | guerrilla`). `SignUpFlow` holds the sign-up steps. `SharedAccount` signs up once per run and
+the other tests reuse its cookies; `LoginTest` signs up in each test. Every editor test starts with a new project.
+
+**Pop-up windows.** The site shows a cookie banner, PRO trial offers (several designs) and editor tips at different moments.
+`Popups` registers Playwright locator handlers, so a window is closed when it gets in the way of the next action, and tests
+do not wait for windows that may never appear. After sign-up the offer blocks the redirect, so `LoginPage.waitForSignedIn`
+closes it explicitly.
+
+**Response models.** API responses are read into records (`ProjectResponse`, `User`), so tests work with
+`project.furnitureIds()` rather than JSON paths.
 
 **Which API to call.** The editor project key is in the page URL (`/editor?key=...`). `GET /api/project/{key}` with the
 session cookies returns the project. Furniture is stored there as `className: "Ns"` with the catalog model id.
 The endpoint was found by watching the site's network requests; it is not a documented public API.
 
-**Virtual threads.** `ProjectApi.getProjectInParallel` sends each request in its own virtual thread
-(`Executors.newVirtualThreadPerTaskExecutor`). It is used where parallel requests are the point of the test.
+**Virtual threads.** `VirtualThreads.runInParallel` runs tasks in virtual threads
+(`Executors.newVirtualThreadPerTaskExecutor`). `ProjectApi.getProjectInParallel` uses it to send parallel requests.
 
 **How a sofa is recognised.** By its catalog id, read from the clicked item, not by name or picture:
 
@@ -64,8 +89,9 @@ cookies, and tokens in responses are masked.
 
 ## Limitations
 
-- Tests run against the production site and depend on mail.tm being available.
+- Tests run against the production site and need mail.tm or Guerrilla Mail to be available.
 - The editor draws on a canvas, so tests 1 and 2 read the editor's internal JavaScript objects. These may change
   with a site release.
+- The site shows different PRO offer designs; a new design may need a new selector in `Popups`.
 - Test 2 does not compare pixels and does not detect a sofa hidden behind another object.
 - The sofa tests use the first free models in the "Straight" category, not every sofa in the catalog.

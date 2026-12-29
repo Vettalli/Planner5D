@@ -1,7 +1,0 @@
-mvn clean test                                   - run testng.xml (settings from config.properties)
-mvn clean test -Dheadless=true                   - run without browser windows
-mvn clean test -Dbrowser=firefox                 - chromium | chrome | edge | firefox
-mvn clean test -Dui.base.url=https://... -Dapi.base.url=https://...
-
-mvn allure:serve                                 - open report in browser
-mvn allure:report                                - generate report in target/site/allure-maven-plugin

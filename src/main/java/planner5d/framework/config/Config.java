@@ -88,9 +88,6 @@ public final class Config {
         return Duration.ofMillis(getInt("resend.code.cooldown.ms"));
     }
 
-    public static Duration paywallTimeout() {
-        return Duration.ofMillis(getInt("paywall.timeout.ms"));
-    }
 
     public static Duration projectSaveDelay() {
         return Duration.ofMillis(getInt("project.save.delay.ms"));

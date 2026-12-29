@@ -4,7 +4,7 @@ import planner5d.support.BaseTest;
 import io.qameta.allure.Epic;
 import io.qameta.allure.Feature;
 import planner5d.framework.config.Config;
-import planner5d.support.AuthSession;
+import planner5d.api.UserApi;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
@@ -14,7 +14,7 @@ public class AuthTest extends BaseTest {
 
     @Test(groups = "critical", description = "Session is authorized after sign-in via mail.tm")
     public void userIsAuthorized() {
-        Assert.assertTrue(AuthSession.isAuthorized(getPage().context()), "/api/user reports an anonymous session");
+        Assert.assertTrue(new UserApi(sessionCookies()).readUser().isAuthorized(), "/api/user reports an anonymous session");
     }
 
     @Test(description = "Editor opens without redirect to the sign-in page")

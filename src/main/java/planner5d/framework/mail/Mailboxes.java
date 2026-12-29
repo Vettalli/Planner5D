@@ -23,7 +23,7 @@ public final class Mailboxes {
     private static Mailbox createWithFallback() {
         try {
             return MailTmClient.createMailbox();
-        } catch (RuntimeException e) {
+        } catch (Exception e) {
             LOG.warn("mail.tm is not available ({}), using Guerrilla Mail", e.getMessage());
             return GuerrillaMailbox.create();
         }

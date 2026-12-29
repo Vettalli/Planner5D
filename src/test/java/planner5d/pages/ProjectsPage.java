@@ -18,7 +18,6 @@ public class ProjectsPage extends BasePage {
     @Step("Open spaces")
     public void openSpaces() {
         open("/spaces");
-        new OnboardingPage(page).closePaywallIfShown();
     }
 
     @Step("Click 'Floor Plans'")

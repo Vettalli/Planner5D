@@ -5,7 +5,7 @@ import io.qameta.allure.Feature;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 import planner5d.api.UserApi;
-import planner5d.support.AuthSession;
+import planner5d.support.SharedAccount;
 
 import java.util.Map;
 
@@ -15,7 +15,7 @@ public class UserApiTest {
 
     @Test(description = "GET /api/user with session cookies returns an authorized user")
     public void userIsAuthorized() {
-        Assert.assertTrue(new UserApi(AuthSession.cookieMap()).readUser().isAuthorized(),
+        Assert.assertTrue(new UserApi(SharedAccount.get().cookieMap()).readUser().isAuthorized(),
                 "/api/user reports an anonymous session");
     }
 

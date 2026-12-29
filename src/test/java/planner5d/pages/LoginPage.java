@@ -15,7 +15,6 @@ public class LoginPage extends BasePage {
     private final Locator submitEmailButton = byRumTarget("auth-email-submit");
     private final Locator submitCodeButton = byRumTarget("auth-code-submit");
     private final Locator sendCodeAgainButton = byRumTarget("auth-code-resend");
-    private final Locator acceptCookiesButton = page.locator("#onetrust-accept-btn-handler");
 
     public LoginPage(Page page) {
         super(page);
@@ -24,7 +23,6 @@ public class LoginPage extends BasePage {
     @Step("Open main page")
     public void openMainPage() {
         open("/");
-        acceptCookiesIfShown();
     }
 
     @Step("Click 'Sign In'")
@@ -85,15 +83,17 @@ public class LoginPage extends BasePage {
         submitCode();
     }
 
-    @Step("Wait until sign-in is finished")
+    @Step("Wait until sign-in is finished, closing the PRO trial offer if it is shown")
     public void waitForSignedIn() {
-        page.waitForURL(url -> !url.contains("/auth"), new Page.WaitForURLOptions().setTimeout(Config.timeoutMs()));
+        Page.WaitForConditionOptions timeout = new Page.WaitForConditionOptions().setTimeout(Config.timeoutMs());
+        page.waitForCondition(() -> !isOnAuthPage() || Popups.isModalShown(page), timeout);
+        if (isOnAuthPage()) {
+            Popups.closeModal(page);
+            page.waitForCondition(() -> !isOnAuthPage(), timeout);
+        }
     }
 
-    private void acceptCookiesIfShown() {
-        try {
-            acceptCookiesButton.click(new Locator.ClickOptions().setTimeout(3000));
-        } catch (PlaywrightException ignored) {
-        }
+    private boolean isOnAuthPage() {
+        return page.url().contains("/auth");
     }
 }

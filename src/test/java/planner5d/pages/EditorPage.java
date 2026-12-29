@@ -42,7 +42,6 @@ public class EditorPage extends BasePage {
     private final Locator widthInput = page.locator(
             ".additional-toolbar.is-active label.additional-toolbar-input:has-text('Width, cm') input");
     private final Locator button3d = page.locator("button:visible:text-is('3D')");
-    private final Locator shortcutsClose = page.locator(".shortcuts-onboarding.is-active .js-modal-close");
 
     public EditorPage(Page page) {
         super(page);
@@ -87,7 +86,6 @@ public class EditorPage extends BasePage {
     public void switchTo3D() {
         button3d.click();
         page.waitForCondition(() -> String.valueOf(button3d.getAttribute("class")).contains("is-active"));
-        closeShortcutsIfShown();
     }
 
     @Step("Check catalog item {0} is visible in 3D")
@@ -102,13 +100,6 @@ public class EditorPage extends BasePage {
             return true;
         } catch (TimeoutError e) {
             return false;
-        }
-    }
-
-    private void closeShortcutsIfShown() {
-        try {
-            shortcutsClose.click(new Locator.ClickOptions().setTimeout(5000));
-        } catch (PlaywrightException ignored) {
         }
     }
 }
